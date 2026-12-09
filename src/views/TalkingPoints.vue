@@ -5,6 +5,7 @@ import { useApi, useStore } from '../keys'
 import { similarOutcomes, winRate, REASON_LABELS } from '../domain/winLoss'
 import { OBJECTION_ANSWERS } from '../domain/objections'
 import { titleCase } from '../domain/format'
+import { formatShortDate } from '../domain/dates'
 import type { TalkingPointsResponse } from '../data/apiClient'
 import type { ShopSize } from '../domain/types'
 
@@ -35,6 +36,9 @@ watch(account, (a) => {
 
 const similar = computed(() => similarOutcomes(s.outcomes, { size: size.value, specialism: specialism.value }, 8))
 const similarWinRate = computed(() => winRate(similar.value))
+const openOutcome = ref<string | null>(null)
+const repName = (id: string): string => s.reps.find((r) => r.id === id)?.name ?? ''
+const accountFor = (name: string): string | null => s.accounts.find((a) => a.name === name)?.id ?? null
 
 async function generate(): Promise<void> {
   loading.value = true
@@ -124,11 +128,20 @@ watch([accountId, size, specialism], () => { void generate() }, { immediate: tru
             <span class="chip bg-paper-2">{{ similarWinRate }}% won</span>
           </div>
           <ul class="mt-2 divide-y divide-line" id="tp-similar">
-            <li v-for="o in similar" :key="o.id" class="py-2 text-sm flex gap-2">
-              <span class="chip h-fit" :class="o.result === 'won' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">{{ o.result === 'won' ? 'Won' : 'Lost' }}</span>
-              <div>
-                <div class="font-medium">{{ o.account_name }}</div>
-                <div class="text-xs text-muted">{{ titleCase(o.size) }} · {{ o.specialism }} · {{ REASON_LABELS[o.reason_code] }}</div>
+            <li v-for="o in similar" :key="o.id" class="py-2 text-sm">
+              <button type="button" class="w-full flex gap-2 text-left" :aria-expanded="openOutcome === o.id" @click="openOutcome = openOutcome === o.id ? null : o.id">
+                <span class="chip h-fit" :class="o.result === 'won' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">{{ o.result === 'won' ? 'Won' : 'Lost' }}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="font-medium">{{ o.account_name }}</div>
+                  <div class="text-xs text-muted">{{ titleCase(o.size) }} · {{ o.specialism }} · {{ REASON_LABELS[o.reason_code] }}</div>
+                </div>
+                <span class="text-muted transition" :class="openOutcome === o.id ? 'rotate-90' : ''">›</span>
+              </button>
+              <div v-if="openOutcome === o.id" class="mt-2 ml-1 rounded-xl bg-paper-2 p-3 text-sm space-y-1 outcome-detail">
+                <p>{{ o.note }}</p>
+                <p v-if="o.objection" class="text-xs"><span class="label">Objection</span> “{{ o.objection }}”</p>
+                <p class="text-xs text-muted">{{ o.result === 'won' ? 'Won' : 'Lost' }} by {{ repName(o.rep_id) || 'the team' }} on {{ formatShortDate(o.decided_at) }}</p>
+                <RouterLink v-if="accountFor(o.account_name)" :to="`/accounts/${accountFor(o.account_name)}`" class="text-xs font-semibold text-forest underline">Open shop</RouterLink>
               </div>
             </li>
           </ul>
