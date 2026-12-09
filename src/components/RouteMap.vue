@@ -48,8 +48,8 @@ function render(): void {
 onMounted(() => {
   if (!el.value) return
   map = L.map(el.value, { zoomControl: true, scrollWheelZoom: false }).setView([51.51, -0.12], 11)
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19,
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors', maxZoom: 19,
   }).addTo(map)
   layer = L.layerGroup().addTo(map)
   render()

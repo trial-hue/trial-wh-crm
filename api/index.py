@@ -71,16 +71,45 @@ class GatewayModel:
             raise ModelUnavailable(str(exc)) from exc
 
 
+class AnthropicModel:
+    """Direct Anthropic Messages API, used when ANTHROPIC_API_KEY is set."""
+
+    def __init__(self, key: str, model: str) -> None:
+        self.key = key
+        self.model = model
+
+    def complete(self, system: str, user: str) -> str:
+        body = json.dumps({"model": self.model, "max_tokens": 1500, "temperature": 0.2, "system": system,
+                           "messages": [{"role": "user", "content": user}]}).encode()
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, method="POST", headers={
+            "x-api-key": self.key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=25) as res:
+                payload = json.loads(res.read())
+            return "".join(str(b.get("text", "")) for b in payload["content"] if b.get("type") == "text")
+        except Exception as exc:
+            detail = exc.read().decode()[:300] if isinstance(exc, urllib.error.HTTPError) else ""
+            LAST_MODEL_ERROR["error"] = f"{type(exc).__name__}: {exc} {detail}".strip()
+            raise ModelUnavailable(str(exc)) from exc
+
+
+def build_model(request: Request, gateway_model: str) -> Model:
+    key = os.getenv("ANTHROPIC_API_KEY")
+    if key:
+        return AnthropicModel(key, gateway_model.split("/", 1)[-1].replace(".", "-"))
+    return GatewayModel(gateway_token(request), gateway_model)
+
+
 def gateway_token(request: Request) -> str | None:
     return os.getenv("AI_GATEWAY_API_KEY") or request.headers.get("x-vercel-oidc-token") or os.getenv("VERCEL_OIDC_TOKEN")
 
 
 def get_model(request: Request) -> Model:
-    return GatewayModel(gateway_token(request), FAST_MODEL)
+    return build_model(request, FAST_MODEL)
 
 
 def get_smart_model(request: Request) -> Model:
-    return GatewayModel(gateway_token(request), SMART_MODEL)
+    return build_model(request, SMART_MODEL)
 
 
 # ---------- schema ----------
