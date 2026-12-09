@@ -15,7 +15,7 @@ const repLinks = [
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col md:flex-row">
+  <div class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
     <aside class="hidden md:flex md:w-60 md:min-h-screen bg-forest text-white flex-col shrink-0 sticky top-0 h-screen">
       <div class="px-5 py-5 flex items-center gap-3">
         <div class="h-9 w-9 rounded-xl bg-fox grid place-items-center text-lg">🦊</div>
