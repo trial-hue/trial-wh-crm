@@ -16,7 +16,7 @@ const store = useStore()
 const api = useApi()
 const s = store.state
 const now = today()
-const orderWallUrl = import.meta.env.VITE_ORDER_WALL_URL ?? ''
+const orderWallUrl = import.meta.env.VITE_ORDER_WALL_URL || 'https://trial-wh-wall.vercel.app'
 
 const rows = computed(() => repPerformance(s.reps, s.accounts, s.orders, s.deals, s.outcomes, now))
 const allHealth = computed(() => rows.value.flatMap((r) => r.health))
