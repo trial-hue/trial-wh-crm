@@ -214,7 +214,7 @@ def rules_touch(text: str, today: date) -> str | None:
     return (today + timedelta(days=ahead)).isoformat()
 
 
-SUPPLIERS = ["Gardners", "Bertrams", "Ingram", "Faber", "Penguin", "Macmillan", "HarperCollins", "Bloomsbury", "Waterstones"]
+SUPPLIERS = ["Gardners", "Bertrams", "Faber", "Penguin", "Macmillan", "HarperCollins", "Bloomsbury", "Waterstones"]
 TILLS = ["Gardlink", "Batch", "Bookstore Plus", "Shopify POS", "Square", "Lightspeed", "Hive"]
 SPECIALISMS = ["children's", "literary fiction", "crime", "sci-fi", "fantasy", "romance", "history", "travel", "cookery", "art", "comics", "graphic novels", "academic", "poetry", "politics"]
 
