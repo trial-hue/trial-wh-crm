@@ -4,6 +4,7 @@ import VisitCapture from './views/VisitCapture.vue'
 import TalkingPoints from './views/TalkingPoints.vue'
 import ManagerView from './views/ManagerView.vue'
 import AccountPage from './views/AccountPage.vue'
+import RepPage from './views/RepPage.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -13,6 +14,7 @@ export const router = createRouter({
     { path: '/talking-points', name: 'talk', component: TalkingPoints },
     { path: '/manager', name: 'manager', component: ManagerView },
     { path: '/accounts/:id', name: 'account', component: AccountPage },
+    { path: '/reps/:id', name: 'rep', component: RepPage },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })

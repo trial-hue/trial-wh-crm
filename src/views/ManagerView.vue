@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useApi, useStore } from '../keys'
 import { today } from '../data/store'
 import { TENANT_ID } from '../data/supabaseSource'
@@ -14,6 +15,7 @@ import Sparkline from '../components/Sparkline.vue'
 import StatTile from '../components/StatTile.vue'
 
 const store = useStore()
+const router = useRouter()
 const api = useApi()
 const s = store.state
 const now = today()
@@ -142,8 +144,8 @@ onBeforeUnmount(() => window.clearInterval(timer))
           <tr><th class="py-2">Rep</th><th>Customers</th><th>Revenue 8 wks</th><th>Trend</th><th>Falling accounts</th><th>Open pipeline</th><th>Win rate</th></tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="r in rows" :key="r.rep.id">
-            <td class="py-3"><div class="font-medium">{{ r.rep.name }}</div><div class="text-xs text-muted">{{ r.rep.territory }}</div></td>
+          <tr v-for="r in rows" :key="r.rep.id" class="cursor-pointer hover:bg-paper-2 transition-colors" @click="router.push(`/reps/${r.rep.id}`)">
+            <td class="py-3"><RouterLink :to="`/reps/${r.rep.id}`" class="font-medium hover:underline" @click.stop>{{ r.rep.name }} ›</RouterLink><div class="text-xs text-muted">{{ r.rep.territory }}</div></td>
             <td>{{ r.customers }}</td>
             <td class="font-serif font-semibold">{{ gbp(r.last8WeeksGbp) }}</td>
             <td :class="r.trendPct < 0 ? 'text-fox' : 'text-moss'">{{ r.trendPct >= 0 ? '+' : '' }}{{ r.trendPct }}%</td>

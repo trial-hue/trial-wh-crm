@@ -21,7 +21,7 @@ export class SupabaseRestSource implements DataSource {
       this.select<Lead>('ff_leads', 'order=signal_date.desc.nullslast'),
       this.select<RouteStop>('ff_route_stops', 'order=seq'),
       this.select<Outcome>('ff_outcomes', 'order=decided_at.desc'),
-      this.select<Visit>('ff_visits', 'order=created_at.desc&limit=50'),
+      this.select<Visit>('ff_visits', 'order=created_at.desc&limit=500'),
       this.select<SearchEvent>('search_events', 'event_type=eq.search.no_results&order=occurred_at.desc&limit=3000').catch(() => [] as SearchEvent[]),
     ])
     return { reps, accounts, orders: orders.map((o) => ({ ...o, total_gbp: Number(o.total_gbp) })), deals, leads, stops, outcomes, visits, searches }

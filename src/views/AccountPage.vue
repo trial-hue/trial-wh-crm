@@ -10,11 +10,13 @@ import { gbp, titleCase } from '../domain/format'
 import Sparkline from '../components/Sparkline.vue'
 import StatTile from '../components/StatTile.vue'
 import BasketCard from '../components/BasketCard.vue'
+import { useBackLink } from '../useBackLink'
 
 const store = useStore()
 const route = useRoute()
 const s = store.state
 const now = today()
+const { back, goBack } = useBackLink({ to: '/', label: 'My day' })
 
 const account = computed(() => s.accounts.find((a) => a.id === route.params.id) ?? null)
 const health = computed(() => (account.value ? assessAccount(account.value, s.orders, now) : null))
@@ -35,7 +37,7 @@ const kindStyle: Record<string, string> = { order: 'bg-forest', visit: 'bg-fox',
   <div v-if="account && health" class="p-5 md:p-8 max-w-[1200px] mx-auto space-y-6">
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <RouterLink to="/" class="text-xs text-forest hover:underline">← My day</RouterLink>
+        <RouterLink :to="back.to" class="text-xs text-forest hover:underline" id="back-link" @click.prevent="goBack">← {{ back.label }}</RouterLink>
         <h1 id="account-name" class="font-serif text-2xl md:text-4xl font-semibold mt-1">{{ account.name }}</h1>
         <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
           <span class="chip bg-paper-2">{{ account.area }} · {{ account.postcode }}</span>
