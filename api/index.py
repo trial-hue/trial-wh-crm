@@ -202,6 +202,18 @@ def fix_next_touch(suggested: str | None, today: date) -> str:
 
 # ---------- deterministic fallback extractor ----------
 
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
+
+def rules_touch(text: str, today: date) -> str | None:
+    """A weekday the rep explicitly named for the follow-up, as the next such date after today."""
+    m = re.search(r"\b(?:follow(?:ing)? up|call(?:ing)? back|pop(?:ping)? back|look at it|get back to (?:you|me|her|him|them))\b[^.]*?\b(?:on |next )?(" + "|".join(WEEKDAYS) + r")\b", text, re.I)
+    if not m:
+        return None
+    ahead = (WEEKDAYS.index(m.group(1).lower()) - today.weekday()) % 7 or 7
+    return (today + timedelta(days=ahead)).isoformat()
+
+
 SUPPLIERS = ["Gardners", "Bertrams", "Ingram", "Faber", "Penguin", "Macmillan", "HarperCollins", "Bloomsbury", "Waterstones"]
 TILLS = ["Gardlink", "Batch", "Bookstore Plus", "Shopify POS", "Square", "Lightspeed", "Hive"]
 SPECIALISMS = ["children's", "literary fiction", "crime", "sci-fi", "fantasy", "romance", "history", "travel", "cookery", "art", "comics", "graphic novels", "academic", "poetry", "politics"]
@@ -218,9 +230,11 @@ def rules_extract(text: str) -> VisitFields:
         revenue = int(num * 1000) if len(money.groups()) > 1 and money.group(2) else int(num)
     size: ShopSize | None = next((s for s in ("small", "medium", "large") if s in t), None)
     spec = next((s for s in SPECIALISMS if s in t), None)
-    owner = re.search(r"\b(?i:spoke to|met|with)\s+([A-Z][a-z]+)", text)
+    owner = re.search(r"\b(?i:spoke to|spoke with|met)\s+([A-Z][a-z]+)", text) or re.search(
+        r"\b(?:Morning|Afternoon|Hi|Hello|Hey|Thanks)\s+([A-Z][a-z]+)\b", text) or re.search(r"\b(?i:with)\s+([A-Z][a-z]+)", text)
     shop = re.search(r"\b(?:at|left|visited)\s+((?:The\s)?[A-Z][\w']*(?:\s(?:and|&|[A-Z][\w']*))*)", text)
-    next_step = re.search(r"next step(?: is)?[:,]?\s*([^.]+)", text, re.I)
+    next_step = re.search(r"next step(?: is)?[:,]?\s*([^.]+)", text, re.I) or re.search(
+        r"((?:send|sending|drop off|bring)[^.]*\btrial order[^.]*)", text, re.I) or re.search(r"((?:follow up|call back|pop back)[^.]*)", text, re.I)
     objection = re.search(r"(?:main (?:worry|concern|objection)(?: is)?(?: that)?)\s*([^.]+)", text, re.I)
     ties = [x for x in ("Gardlink", "Hive") if x.lower() in t]
     return VisitFields(
@@ -416,7 +430,7 @@ def extract(body: ExtractIn, model: Model = Depends(get_model)) -> dict[str, obj
     except (ModelUnavailable, ValueError, json.JSONDecodeError):
         fields, touch, engine = rules_extract(body.transcript), None, "rules"
     missing = missing_required(fields)
-    next_touch = fix_next_touch(touch, today)
+    next_touch = fix_next_touch(rules_touch(body.transcript, today) or touch, today)
     interest = "high" if fields.next_step and ("trial" in fields.next_step.lower() or "order" in fields.next_step.lower()) else ("medium" if fields.next_step else "low")
     return {
         "fields": fields.model_dump(),

@@ -109,3 +109,24 @@ def test_shouldHideBackfillSupplierWhenModelNamesIt() -> None:
     body = {"shop_name": "X", "size": "small", "specialism": "general", "current_suppliers": [], "main_objection": None, "similar_outcomes": []}
     res = client_with(StubModel(reply=reply)).post("/api/talking-points", json=body).json()
     assert "Ingram" not in json.dumps(res)
+
+
+GOLDEN = (
+    "Rep: Morning Sarah, thanks for having me at Hill Street Books. Owner: No problem. We get most of our stock from Gardners "
+    "at the moment, about 40% off, next day if we order by 4. Rep: We do 50% off RRP and next-day delivery. Owner: Interesting. "
+    "Our big sellers are children's books and local history. Send me a trial order form for 20 copies of The Wild Robot and "
+    "I'll look at it Friday. Rep: Will do, I'll follow up Friday at 10."
+)
+
+
+def test_shouldMatchOrderWallGoldenValuesWhenModelUnavailable() -> None:
+    res = client_with(StubModel(fail=True)).post("/api/extract", json={"transcript": GOLDEN, "today": "2026-12-07"}).json()
+    assert (res["shop_name"], res["contact_name"], res["current_supplier"], res["current_discount_pct"]) == ("Hill Street Books", "Sarah", "Gardners", 40)
+    assert res["interest_level"] == "high"
+    assert res["follow_up_day"] == "2026-12-11"
+
+
+def test_shouldUseNamedWeekdayForFollowUpWhenModelSuggestsAnotherDate() -> None:
+    res = client_with(StubModel(reply=json.dumps({"suggested_next_touch": "2026-12-15"}))).post(
+        "/api/extract", json={"transcript": GOLDEN, "today": "2026-12-07"}).json()
+    assert res["follow_up_day"] == "2026-12-11"
