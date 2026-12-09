@@ -7,6 +7,7 @@ import { repPerformance } from '../domain/teamStats'
 import { salesMetrics } from '../domain/salesMetrics'
 import { topReasons, winRate } from '../domain/winLoss'
 import { gbp, titleCase } from '../domain/format'
+import { missedSearches } from '../domain/missedSearches'
 import type { InsightsResponse } from '../data/apiClient'
 import type { Lead, Order } from '../domain/types'
 import Sparkline from '../components/Sparkline.vue'
@@ -33,6 +34,8 @@ const unassigned = computed(() => s.leads.filter((l) => l.status === 'new' && l.
 const recentOrders = computed(() => [...s.orders].sort((a, b) => b.placed_at.localeCompare(a.placed_at)).slice(0, 8))
 const accountName = (id: string) => s.accounts.find((a) => a.id === id)?.name ?? id
 const recentVisits = computed(() => s.visits.slice(0, 5))
+const missed = computed(() => missedSearches(s.searches, now))
+const missedMax = computed(() => missed.value[0]?.count ?? 1)
 
 const metrics = computed(() => salesMetrics(s.orders, now))
 const revenueWindow = ref<7 | 30 | 90>(30)
@@ -192,6 +195,27 @@ onBeforeUnmount(() => window.clearInterval(timer))
           <div class="h-1.5 rounded-full bg-paper-2 mt-1"><div class="h-1.5 rounded-full bg-forest" :style="{ width: `${a.share}%` }" /></div>
         </div>
       </div>
+    </section>
+
+    <section class="card p-4" id="missed-searches">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 class="font-serif text-xl font-semibold">Missed searches (7 days)</h2>
+        <span class="text-xs text-muted">Searched for on our shop, not stocked</span>
+      </div>
+      <ul class="mt-3 space-y-2">
+        <li v-for="m in missed" :key="m.term" class="text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-medium truncate">{{ m.term }}</span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span v-if="m.stockIt" class="chip bg-fox-soft text-fox">Stock it?</span>
+              <span class="font-serif font-semibold tabular-nums">{{ m.count }}</span>
+            </span>
+          </div>
+          <div class="h-1.5 rounded bg-paper-2 mt-1"><div class="h-1.5 rounded" :class="m.stockIt ? 'bg-fox' : 'bg-moss'" :style="{ width: `${Math.round((m.count / missedMax) * 100)}%` }"></div></div>
+        </li>
+        <li v-if="missed.length === 0" class="text-sm text-muted">No missed searches this week.</li>
+      </ul>
+      <p class="text-xs text-muted mt-3">Flagged at 10 or more searches. Worth a look from the buying team.</p>
     </section>
 
     <section class="grid lg:grid-cols-2 gap-6">

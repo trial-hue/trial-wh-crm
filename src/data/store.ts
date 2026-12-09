@@ -17,7 +17,7 @@ export function today(): Date {
 
 export function createStore(source: DataSource) {
   const state = reactive<CrmState>({
-    reps: [], accounts: [], orders: [], deals: [], leads: [], stops: [], outcomes: [], visits: [],
+    reps: [], accounts: [], orders: [], deals: [], leads: [], stops: [], outcomes: [], visits: [], searches: [],
     loaded: false, error: null, repId: localStorage.getItem('ff-rep') ?? 'rep-priya',
   })
 

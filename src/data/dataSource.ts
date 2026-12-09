@@ -1,4 +1,4 @@
-import type { Account, Deal, Lead, Order, Outcome, Rep, RouteStop, Visit } from '../domain/types'
+import type { Account, Deal, Lead, Order, Outcome, Rep, RouteStop, SearchEvent, Visit } from '../domain/types'
 
 export interface CrmSnapshot {
   reps: Rep[]
@@ -9,6 +9,7 @@ export interface CrmSnapshot {
   stops: RouteStop[]
   outcomes: Outcome[]
   visits: Visit[]
+  searches: SearchEvent[]
 }
 
 export interface DataSource {

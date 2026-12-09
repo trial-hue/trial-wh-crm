@@ -1,5 +1,5 @@
 import type { CrmSnapshot, DataSource } from './dataSource'
-import type { Account, Deal, Lead, Order, Outcome, Rep, RouteStop, Visit } from '../domain/types'
+import type { Account, Deal, Lead, Order, Outcome, Rep, RouteStop, SearchEvent, Visit } from '../domain/types'
 
 export const TENANT_ID = 'fox-and-fable'
 
@@ -13,7 +13,7 @@ export class SupabaseRestSource implements DataSource {
   }
 
   async loadSnapshot(): Promise<CrmSnapshot> {
-    const [reps, accounts, orders, deals, leads, stops, outcomes, visits] = await Promise.all([
+    const [reps, accounts, orders, deals, leads, stops, outcomes, visits, searches] = await Promise.all([
       this.select<Rep>('ff_reps', 'order=name'),
       this.select<Account>('ff_accounts', 'order=name'),
       this.select<Order>('ff_orders', 'order=placed_at.desc&limit=5000'),
@@ -22,8 +22,9 @@ export class SupabaseRestSource implements DataSource {
       this.select<RouteStop>('ff_route_stops', 'order=seq'),
       this.select<Outcome>('ff_outcomes', 'order=decided_at.desc'),
       this.select<Visit>('ff_visits', 'order=created_at.desc&limit=50'),
+      this.select<SearchEvent>('search_events', 'event_type=eq.search.no_results&order=occurred_at.desc&limit=3000').catch(() => [] as SearchEvent[]),
     ])
-    return { reps, accounts, orders: orders.map((o) => ({ ...o, total_gbp: Number(o.total_gbp) })), deals, leads, stops, outcomes, visits }
+    return { reps, accounts, orders: orders.map((o) => ({ ...o, total_gbp: Number(o.total_gbp) })), deals, leads, stops, outcomes, visits, searches }
   }
 
   async saveVisit(visit: Visit): Promise<void> {

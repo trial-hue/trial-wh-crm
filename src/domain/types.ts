@@ -130,3 +130,10 @@ export interface VisitFields {
   main_objection: string | null
   next_step: string | null
 }
+
+export interface SearchEvent {
+  term: string
+  normalized_term: string
+  result_count: number
+  occurred_at: string
+}
