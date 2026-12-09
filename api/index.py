@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 from datetime import date, timedelta
 from typing import Literal, Protocol
@@ -32,6 +33,9 @@ MAX_TOUCH_DAYS = 21
 DEFAULT_TOUCH_DAYS = 7
 
 
+LAST_MODEL_ERROR: dict[str, str] = {}
+
+
 class ModelUnavailable(Exception):
     pass
 
@@ -47,6 +51,7 @@ class GatewayModel:
 
     def complete(self, system: str, user: str) -> str:
         if not self.token:
+            LAST_MODEL_ERROR["error"] = "no gateway credentials"
             raise ModelUnavailable("no gateway credentials")
         body = json.dumps({
             "model": self.model,
@@ -61,6 +66,8 @@ class GatewayModel:
                 payload = json.loads(res.read())
             return str(payload["choices"][0]["message"]["content"])
         except Exception as exc:  # network, auth, quota: all mean "use the rules"
+            detail = exc.read().decode()[:300] if isinstance(exc, urllib.error.HTTPError) else ""
+            LAST_MODEL_ERROR["error"] = f"{type(exc).__name__}: {exc} {detail}".strip()
             raise ModelUnavailable(str(exc)) from exc
 
 
@@ -430,5 +437,6 @@ def insights(body: InsightsIn, model: Model = Depends(get_smart_model)) -> dict[
 
 
 @app.get("/api/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health(request: Request) -> dict[str, object]:
+    return {"status": "ok", "gateway_credentials": gateway_token(request) is not None, "last_model_error": LAST_MODEL_ERROR.get("error"),
+            "fast_model": FAST_MODEL, "smart_model": SMART_MODEL}
