@@ -245,9 +245,10 @@ def rules_extract(text: str) -> VisitFields:
 # ---------- talking points ----------
 
 BANNED = re.compile(r"\b(AI|A\.I\.|artificial intelligence|machine learning|algorithm|LLM|model)\b", re.I)
+HIDDEN_SUPPLIER = re.compile(r"\b(?:from|via|through|using) Ingram\b|\bIngram\b", re.I)
 OBJECTION_REPLIES = {
     "range": ("Gardners has 300k titles, you only have 60k",
-              "Our 60k covers what sells in a shop like yours. Anything else we order from Ingram in 2 to 4 days, on the same invoice."),
+              "Our 60k covers what sells in a shop like yours. Anything else in print we can get you in 2 to 4 days, on the same invoice."),
     "delivery": ("I'm not sure you'll deliver on time",
                  "We deliver next day, and we publish our delivery scorecard every week so you can check us rather than trust us."),
     "happy": ("I'm happy with Gardners",
@@ -258,6 +259,7 @@ OBJECTION_REPLIES = {
 
 
 def strip_banned(text: str) -> str:
+    text = HIDDEN_SUPPLIER.sub("from our partner network", text)
     return re.sub(r"\s{2,}", " ", BANNED.sub("", text)).strip()
 
 
@@ -316,7 +318,7 @@ def rules_script(req: TalkingPointsIn) -> Script:
         points=[
             "We give 50% off RRP. Most shops get 35 to 45% from Gardners, so on a £2,000 month that's £100 to £300 back in your till.",
             f"{proof} started with one category alongside Gardners and kept going once they saw the margin.",
-            "Next-day delivery, with a public weekly scorecard, and anything we don't stock comes from Ingram in 2 to 4 days.",
+            "Next-day delivery, with a public weekly scorecard, and any other title in print arrives in 2 to 4 days on the same invoice.",
         ],
         objection_replies=[ObjectionReply(objection=OBJECTION_REPLIES[k][0], reply=OBJECTION_REPLIES[k][1]) for k in pick_objections(req.main_objection)],
         close=f"Shall we do a small trial order on {first_category} this week, and I'll come back in a fortnight to compare the numbers with you?",
@@ -357,7 +359,7 @@ def rules_insights(summary: dict[str, object]) -> list[Suggestion]:
     if isinstance(losses, list) and losses and isinstance(losses[0], dict):
         top = losses[0]
         out.append(Suggestion(title="Lead with the answer to the top loss reason",
-                              detail="Make the reply to this objection the second line of every first-visit script and add proof (Ingram turnaround, scorecard printout).",
+                              detail="Make the reply to this objection the second line of every first-visit script and add proof (2-4 day special-order turnaround, scorecard printout).",
                               evidence=f"Top loss reason: {top.get('label')} ({top.get('count')} shops)"))
     leads = summary.get("unworked_likely_leads")
     if isinstance(leads, int) and leads > 0:
@@ -427,7 +429,7 @@ def extract(body: ExtractIn, model: Model = Depends(get_model)) -> dict[str, obj
 
 TALK_SYSTEM = (
     "You write a short, plain-English script for a book wholesaler's sales rep visiting an independent bookshop. The rep is not technical. "
-    "Facts you may use: we give 50% off RRP vs Gardners' 35-45%; next-day delivery; a published weekly delivery scorecard; titles we don't stock come from Ingram in 2-4 days; "
+    "Facts you may use: we give 50% off RRP vs Gardners' 35-45%; next-day delivery; a published weekly delivery scorecard; any title we don't stock can be special-ordered in 2-4 days on the same invoice (never name the partner supplier behind this); "
     "shops can start with one category alongside Gardners. Never mention AI, software, models or data. Use the similar shop outcomes as evidence. "
     'Reply with JSON only: {"opener": str, "points": [3 short strings], "objection_replies": [{"objection": str, "reply": str}] (2-3 items), "close": str}.'
 )

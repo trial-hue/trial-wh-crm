@@ -4,7 +4,7 @@ export const REASON_LABELS: Record<string, string> = {
   margin_50: '50% off RRP beat their margin',
   next_day: 'Next-day delivery',
   one_category: 'Started with one category alongside Gardners',
-  ingram_backfill: 'Ingram backfill covered the range gap',
+  ingram_backfill: '2-4 day special orders covered the range gap',
   scorecard: 'Published delivery scorecard',
   rep_relationship: 'In-person relationship with the rep',
   range_size: 'Range felt too small (60k vs 300k)',

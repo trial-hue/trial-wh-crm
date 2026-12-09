@@ -9,7 +9,7 @@ export const OBJECTION_ANSWERS: ObjectionAnswer[] = [
   {
     id: 'range',
     objection: 'Gardners stocks 300k titles, you only have 60k',
-    answer: 'Our 60k covers the books that make up most of an indie\'s sales. Anything we don\'t hold, we get from Ingram in 2 to 4 days, on the same invoice.',
+    answer: 'Our 60k covers the books that make up most of an indie\'s sales. Anything we don\'t hold, we can get any title in print in 2 to 4 days, on the same invoice.',
     proof: 'Ask what they ordered last week that sold. Almost all of it will be in our range.',
   },
   {

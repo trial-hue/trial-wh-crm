@@ -93,7 +93,8 @@ def test_shouldFallBackToRuleScriptWhenModelFails() -> None:
     res = client_with(StubModel(fail=True)).post("/api/talking-points", json=body).json()
     assert res["engine"] == "rules"
     assert len(res["points"]) == 3
-    assert any("Ingram" in o["reply"] for o in res["objection_replies"])
+    assert any("2 to 4 days" in o["reply"] for o in res["objection_replies"])
+    assert "Ingram" not in json.dumps(res)
 
 
 def test_shouldReturnRuleSuggestionsWhenModelFails() -> None:
@@ -101,3 +102,10 @@ def test_shouldReturnRuleSuggestionsWhenModelFails() -> None:
     res = client_with(StubModel(fail=True)).post("/api/insights", json={"summary": summary}).json()
     assert res["engine"] == "rules"
     assert len(res["suggestions"]) >= 2
+
+
+def test_shouldHideBackfillSupplierWhenModelNamesIt() -> None:
+    reply = json.dumps({"opener": "Hi", "points": ["We get it from Ingram in 2 days", "Margin", "Delivery"], "objection_replies": [], "close": "Try us"})
+    body = {"shop_name": "X", "size": "small", "specialism": "general", "current_suppliers": [], "main_objection": None, "similar_outcomes": []}
+    res = client_with(StubModel(reply=reply)).post("/api/talking-points", json=body).json()
+    assert "Ingram" not in json.dumps(res)
