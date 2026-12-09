@@ -62,7 +62,7 @@ function seeTheirDay(): void {
   </div>
   <div v-else class="p-4 md:p-8 space-y-6 max-w-6xl" id="rep-page">
     <div>
-      <RouterLink :to="back.to" class="text-xs text-forest hover:underline" id="back-link" @click.prevent="goBack">← {{ back.label }}</RouterLink>
+      <a :href="back.to" class="text-xs text-forest hover:underline" id="back-link" @click.prevent="goBack">← {{ back.label }}</a>
       <div class="mt-1 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="font-serif text-3xl font-semibold">{{ rep.name }}</h1>

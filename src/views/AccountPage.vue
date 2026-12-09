@@ -37,7 +37,7 @@ const kindStyle: Record<string, string> = { order: 'bg-forest', visit: 'bg-fox',
   <div v-if="account && health" class="p-5 md:p-8 max-w-[1200px] mx-auto space-y-6">
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <RouterLink :to="back.to" class="text-xs text-forest hover:underline" id="back-link" @click.prevent="goBack">← {{ back.label }}</RouterLink>
+        <a :href="back.to" class="text-xs text-forest hover:underline" id="back-link" @click.prevent="goBack">← {{ back.label }}</a>
         <h1 id="account-name" class="font-serif text-2xl md:text-4xl font-semibold mt-1">{{ account.name }}</h1>
         <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
           <span class="chip bg-paper-2">{{ account.area }} · {{ account.postcode }}</span>
