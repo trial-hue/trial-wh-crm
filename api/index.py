@@ -355,6 +355,14 @@ def rules_insights(summary: dict[str, object]) -> list[Suggestion]:
                 out.append(Suggestion(title=f"Ride along with {r.get('name')} this week",
                                       detail="Revenue in their patch is falling. Visit the falling accounts together and agree a reorder plan for each.",
                                       evidence=f"{r.get('name')}: {r['trend_pct']}% vs previous 8 weeks, {r.get('falling_accounts')} falling accounts"))
+    flagged = summary.get("flagged_accounts")
+    if isinstance(flagged, list):
+        falling = [f for f in flagged if isinstance(f, dict) and any("down" in str(r) for r in f.get("reasons", []) if isinstance(f.get("reasons"), list))]
+        if falling:
+            names = ", ".join(str(f.get("name")) for f in falling[:3])
+            out.append(Suggestion(title="Book a visit to every falling account in the next 7 days",
+                                  detail="Falling orders usually mean Gardners or a direct publisher has won the shelf back. Go in with a seasonal frontlist offer, not a check-in.",
+                                  evidence=f"{len(falling)} accounts down 15%+ on the previous 8 weeks, including {names}"))
     losses = summary.get("top_loss_reasons")
     if isinstance(losses, list) and losses and isinstance(losses[0], dict):
         top = losses[0]
