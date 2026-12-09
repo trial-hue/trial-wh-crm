@@ -94,7 +94,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <div class="label">Sales lead view · last 8 weeks vs previous 8 · Shopify orders</div>
-        <h1 class="font-serif text-3xl md:text-4xl font-semibold mt-1">Team &amp; accounts</h1>
+        <h1 class="font-serif text-2xl md:text-4xl font-semibold mt-1">Team &amp; accounts</h1>
       </div>
       <a v-if="orderWallUrl" :href="orderWallUrl" target="_blank" class="btn-ghost" id="link-order-wall">Open live order wall ↗</a>
     </header>

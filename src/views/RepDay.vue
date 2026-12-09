@@ -76,10 +76,10 @@ function prep(accountId: string): void {
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <div class="label">{{ now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) }} · {{ rep?.territory }}</div>
-        <h1 id="day-greeting" class="font-serif text-3xl md:text-4xl font-semibold mt-1">{{ greeting }}, {{ firstName }}</h1>
+        <h1 id="day-greeting" class="font-serif text-2xl md:text-4xl font-semibold mt-1">{{ greeting }}, {{ firstName }}</h1>
         <p class="text-muted mt-1">{{ stops.length }} shops on your route today and {{ attention.length }} accounts to look at.</p>
       </div>
-      <div class="flex gap-2">
+      <div class="hidden md:flex gap-2">
         <RouterLink to="/visit" class="btn-fox" id="cta-log-visit">Log a visit</RouterLink>
       </div>
     </header>
@@ -100,9 +100,9 @@ function prep(accountId: string): void {
             <span class="flex items-center gap-1"><span class="h-3 w-3 rounded-full bg-fox inline-block" /> New opening</span>
           </div>
         </div>
-        <div class="h-[340px]"><RouteMap :pins="pins" /></div>
+        <div class="h-[240px] md:h-[340px]"><RouteMap :pins="pins" /></div>
         <ol class="mt-4 divide-y divide-line" id="route-list">
-          <li v-for="st in stops" :key="st.id" class="py-3 flex items-center gap-4">
+          <li v-for="st in stops" :key="st.id" class="py-3 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2">
             <div class="h-8 w-8 shrink-0 rounded-full bg-forest text-white grid place-items-center text-sm font-semibold">{{ st.seq }}</div>
             <div class="w-14 text-sm font-semibold tabular-nums">{{ st.planned_time }}</div>
             <div class="min-w-0 flex-1">
@@ -110,9 +110,9 @@ function prep(accountId: string): void {
               <div class="text-sm text-muted truncate">{{ st.purpose }}</div>
             </div>
             <Sparkline v-if="st.health && st.account?.status === 'customer'" :values="st.health.weeklyRevenue" :tone="st.health.trendPct < -10 ? 'down' : st.health.trendPct > 10 ? 'up' : 'flat'" class="hidden sm:block" />
-            <div class="flex gap-1">
-              <button class="btn-ghost !px-3 !py-1.5" @click="prep(st.account_id)">Prep</button>
-              <button class="btn-primary !px-3 !py-1.5" @click="logVisit(st.account_id)">Log</button>
+            <div class="flex gap-2 w-full sm:w-auto pl-12 sm:pl-0">
+              <button class="btn-ghost !px-4 !py-2 flex-1 sm:flex-none" @click="prep(st.account_id)">Prep</button>
+              <button class="btn-primary !px-4 !py-2 flex-1 sm:flex-none" @click="logVisit(st.account_id)">Log visit</button>
             </div>
           </li>
         </ol>
@@ -162,7 +162,7 @@ function prep(accountId: string): void {
       </div>
 
       <div class="lg:col-span-3 card p-4">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap gap-2 items-center justify-between mb-3">
           <h2 class="font-serif text-xl font-semibold">New bookshops opening near you</h2>
           <div class="flex rounded-lg border border-line p-0.5 text-xs">
             <button id="leads-tab-nearby" class="px-3 py-1 rounded-md" :class="leadFilter === 'nearby' ? 'bg-forest text-white' : ''" @click="leadFilter = 'nearby'">Nearby ({{ nearbyLeads.length }})</button>
@@ -178,7 +178,7 @@ function prep(accountId: string): void {
               <div class="text-xs text-muted">{{ x.lead.stage }} · {{ x.lead.channel }}<span v-if="x.lead.contact"> · {{ x.lead.contact }}</span></div>
               <div class="text-xs text-muted/90 mt-0.5 line-clamp-2">{{ x.lead.detail }}</div>
             </div>
-            <button class="btn-ghost !px-3 !py-1.5 shrink-0" :id="`claim-${x.lead.id}`" @click="claim(x.lead)">I'll visit</button>
+            <button class="btn-ghost !px-3 !py-2 shrink-0" :id="`claim-${x.lead.id}`" @click="claim(x.lead)">I'll visit</button>
           </li>
         </ul>
         <ul v-else class="divide-y divide-line">

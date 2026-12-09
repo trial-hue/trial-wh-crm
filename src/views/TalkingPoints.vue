@@ -61,7 +61,7 @@ watch([accountId, size, specialism], () => { void generate() }, { immediate: tru
   <div class="p-5 md:p-8 max-w-[1200px] mx-auto space-y-6">
     <header>
       <div class="label">Before you walk in</div>
-      <h1 class="font-serif text-3xl md:text-4xl font-semibold mt-1">Talking points</h1>
+      <h1 class="font-serif text-2xl md:text-4xl font-semibold mt-1">Talking points</h1>
       <p class="text-muted mt-1">A short script built from what's worked with shops like this one.</p>
     </header>
 

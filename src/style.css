@@ -26,3 +26,4 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @utility label { @apply text-[11px] font-semibold uppercase tracking-wider text-muted; }
 .leaflet-container { font-family: var(--font-sans); }
 .leaflet-tile-pane { filter: saturate(0.55) sepia(0.12) brightness(1.03); }
+@media (max-width: 767px) { input, select, textarea { font-size: 16px !important; } }

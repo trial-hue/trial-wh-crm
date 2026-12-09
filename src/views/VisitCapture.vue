@@ -150,7 +150,7 @@ function reset(): void {
   <div class="p-5 md:p-8 max-w-[1200px] mx-auto space-y-6">
     <header>
       <div class="label">After the visit</div>
-      <h1 class="font-serif text-3xl md:text-4xl font-semibold mt-1">Log a visit</h1>
+      <h1 class="font-serif text-2xl md:text-4xl font-semibold mt-1">Log a visit</h1>
       <p class="text-muted mt-1">Talk it through like you would to a colleague. We'll fill in the form and tell you what's missing.</p>
     </header>
 
@@ -194,11 +194,11 @@ function reset(): void {
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="visit-dictate" class="btn" :class="listening ? 'bg-red-600 text-white' : 'btn-ghost'" @click="toggleDictation">
+          <button id="visit-dictate" class="btn flex-1 sm:flex-none !py-3 sm:!py-2" :class="listening ? 'bg-red-600 text-white' : 'btn-ghost'" @click="toggleDictation">
             <span class="h-2.5 w-2.5 rounded-full" :class="listening ? 'bg-white animate-pulse' : 'bg-red-500'" />
             {{ listening ? 'Stop dictating' : 'Dictate' }}
           </button>
-          <button id="visit-fill" class="btn-primary" :disabled="busy || !transcript.trim()" @click="fillFromNotes">
+          <button id="visit-fill" class="btn-primary flex-1 sm:flex-none !py-3 sm:!py-2" :disabled="busy || !transcript.trim()" @click="fillFromNotes">
             {{ busy ? 'Reading your notes…' : 'Fill in the form' }}
           </button>
         </div>
@@ -243,8 +243,8 @@ function reset(): void {
           </p>
         </div>
 
-        <div class="flex items-center gap-3">
-          <button id="visit-save" class="btn-fox" :disabled="!canSave || busy" @click="save">Save visit</button>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <button id="visit-save" class="btn-fox !py-3 sm:!py-2" :disabled="!canSave || busy" @click="save">Save visit</button>
           <span v-if="!extracted" class="text-xs text-muted">Add your notes and fill in the form first.</span>
           <span v-else-if="isFirstVisit && missing.length" class="text-xs text-muted">{{ missing.length }} required {{ missing.length === 1 ? 'answer' : 'answers' }} left for a first visit.</span>
         </div>
