@@ -4,6 +4,7 @@ import { useApi, useStore } from '../keys'
 import { today } from '../data/store'
 import { TENANT_ID } from '../data/supabaseSource'
 import { repPerformance } from '../domain/teamStats'
+import { salesMetrics } from '../domain/salesMetrics'
 import { topReasons, winRate } from '../domain/winLoss'
 import { gbp, titleCase } from '../domain/format'
 import type { InsightsResponse } from '../data/apiClient'
@@ -33,6 +34,16 @@ const recentOrders = computed(() => [...s.orders].sort((a, b) => b.placed_at.loc
 const accountName = (id: string) => s.accounts.find((a) => a.id === id)?.name ?? id
 const recentVisits = computed(() => s.visits.slice(0, 5))
 
+const metrics = computed(() => salesMetrics(s.orders, now))
+const revenueWindow = ref<7 | 30 | 90>(30)
+const windowRevenue = computed(() => revenueWindow.value === 7 ? metrics.value.revenue7 : revenueWindow.value === 30 ? metrics.value.revenue30 : metrics.value.revenue90)
+const salesByArea = computed(() => {
+  const totals = new Map<string, number>()
+  for (const h of allHealth.value) totals.set(h.account.area, (totals.get(h.account.area) ?? 0) + h.last8WeeksGbp)
+  const list = [...totals.entries()].map(([area, gbpTotal]) => ({ area, gbpTotal })).sort((a, b) => b.gbpTotal - a.gbpTotal)
+  const max = list[0]?.gbpTotal ?? 1
+  return list.map((x) => ({ ...x, share: Math.round((x.gbpTotal / max) * 100) }))
+})
 const insights = ref<InsightsResponse | null>(null)
 const insightsLoading = ref(false)
 async function loadInsights(): Promise<void> {
@@ -106,6 +117,21 @@ onBeforeUnmount(() => window.clearInterval(timer))
       <StatTile label="Win rate (6 months)" :value="`${teamWinRate}%`" :sub="`${s.outcomes.length} decided shops`" />
     </section>
 
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="sales-metrics">
+      <div class="card px-4 py-3">
+        <div class="flex items-center justify-between"><div class="label">Revenue</div>
+          <div class="flex rounded-md border border-line text-[11px]">
+            <button v-for="w in ([7, 30, 90] as const)" :key="w" :id="`window-${w}`" class="px-1.5 py-0.5" :class="revenueWindow === w ? 'bg-forest text-white rounded' : ''" @click="revenueWindow = w">{{ w }}d</button>
+          </div>
+        </div>
+        <div class="mt-1 font-serif text-2xl font-semibold">{{ gbp(windowRevenue) }}</div>
+        <div class="text-xs text-muted">Last {{ revenueWindow }} days</div>
+      </div>
+      <StatTile label="Repeat purchase rate" :value="`${metrics.repeatRatePct}%`" sub="Shops ordering 2+ times in 90 days" />
+      <StatTile label="First vs repeat orders" :value="`${metrics.firstOrders30} / ${metrics.repeatOrders30}`" sub="Last 30 days" />
+      <StatTile label="Average shop value" :value="gbp(metrics.avgAnnualValue)" sub="Per year, from last 6 months" />
+    </section>
+
     <section class="card p-4 overflow-x-auto">
       <h2 class="font-serif text-xl font-semibold mb-3">Performance by rep</h2>
       <table class="w-full text-sm" id="rep-table">
@@ -132,7 +158,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
         <ul class="divide-y divide-line" id="key-accounts">
           <li v-for="h in keyAccounts" :key="h.account.id" class="py-2.5 flex items-center gap-3">
             <div class="min-w-0 flex-1">
-              <div class="font-medium text-sm">{{ h.account.name }}
+              <div class="font-medium text-sm"><RouterLink :to="`/accounts/${h.account.id}`" class="hover:underline">{{ h.account.name }}</RouterLink>
                 <span v-if="h.trendPct <= -15" class="chip bg-red-100 text-red-800 ml-1">Falling</span>
               </div>
               <div class="text-xs text-muted">{{ repName(h.account.rep_id) }} · {{ h.account.area }} · {{ h.account.gardners_tie ?? 'No Gardners tie' }}</div>
@@ -150,10 +176,21 @@ onBeforeUnmount(() => window.clearInterval(timer))
         <p class="text-xs text-muted mb-3">Orders down 15%+ on the previous 8 weeks, or overdue against their usual reorder gap.</p>
         <ul class="divide-y divide-line" id="flagged-accounts">
           <li v-for="h in flagged" :key="h.account.id" class="py-2.5">
-            <div class="flex justify-between text-sm"><span class="font-medium">{{ h.account.name }}</span><span class="text-muted">{{ repName(h.account.rep_id) }}</span></div>
+            <div class="flex justify-between text-sm"><RouterLink :to="`/accounts/${h.account.id}`" class="font-medium hover:underline">{{ h.account.name }}</RouterLink><span class="text-muted">{{ repName(h.account.rep_id) }}</span></div>
             <div class="mt-1 flex flex-wrap gap-1"><span v-for="r in h.reasons" :key="r.kind" class="chip bg-fox-soft text-fox">{{ r.label }}</span></div>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <section class="card p-4" id="sales-by-area">
+      <h2 class="font-serif text-xl font-semibold mb-1">Where the money comes from</h2>
+      <p class="text-xs text-muted mb-3">Wholesale revenue by area, last 8 weeks.</p>
+      <div class="grid sm:grid-cols-2 gap-x-8 gap-y-2">
+        <div v-for="a in salesByArea" :key="a.area">
+          <div class="flex justify-between text-sm"><span>{{ a.area }}</span><span class="font-medium tabular-nums">{{ gbp(a.gbpTotal) }}</span></div>
+          <div class="h-1.5 rounded-full bg-paper-2 mt-1"><div class="h-1.5 rounded-full bg-forest" :style="{ width: `${a.share}%` }" /></div>
+        </div>
       </div>
     </section>
 

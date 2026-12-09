@@ -106,7 +106,7 @@ function prep(accountId: string): void {
             <div class="h-8 w-8 shrink-0 rounded-full bg-forest text-white grid place-items-center text-sm font-semibold">{{ st.seq }}</div>
             <div class="w-14 text-sm font-semibold tabular-nums">{{ st.planned_time }}</div>
             <div class="min-w-0 flex-1">
-              <div class="font-medium truncate">{{ st.account?.name }} <span class="text-muted font-normal">· {{ st.account?.area }}</span></div>
+              <div class="font-medium truncate"><RouterLink :to="`/accounts/${st.account_id}`" class="hover:underline">{{ st.account?.name }}</RouterLink> <span class="text-muted font-normal">· {{ st.account?.area }}</span></div>
               <div class="text-sm text-muted truncate">{{ st.purpose }}</div>
             </div>
             <Sparkline v-if="st.health && st.account?.status === 'customer'" :values="st.health.weeklyRevenue" :tone="st.health.trendPct < -10 ? 'down' : st.health.trendPct > 10 ? 'up' : 'flat'" class="hidden sm:block" />
@@ -125,7 +125,7 @@ function prep(accountId: string): void {
           <li v-for="h in attention" :key="h.account.id" class="rounded-xl border border-line p-3 hover:bg-paper">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <div class="font-medium">{{ h.account.name }}
+                <div class="font-medium"><RouterLink :to="`/accounts/${h.account.id}`" class="hover:underline">{{ h.account.name }}</RouterLink>
                   <span v-if="h.account.is_key_account" class="chip bg-forest text-white ml-1">Key</span>
                 </div>
                 <div class="text-xs text-muted">{{ h.account.area }} · {{ titleCase(h.account.status) }} · {{ h.account.owner_name }}</div>

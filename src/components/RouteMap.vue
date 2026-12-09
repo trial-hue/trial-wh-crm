@@ -53,6 +53,7 @@ onMounted(() => {
   }).addTo(map)
   layer = L.layerGroup().addTo(map)
   render()
+  setTimeout(() => { map?.invalidateSize(); render() }, 250)
 })
 watch(() => props.pins, render, { deep: true })
 onBeforeUnmount(() => map?.remove())

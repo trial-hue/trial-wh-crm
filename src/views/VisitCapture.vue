@@ -8,6 +8,8 @@ import { addDays, toIsoDate } from '../domain/dates'
 import { emptyVisitFields, FIELD_META, mergeFields, missingRequiredFields, questionsFor, REQUIRED_FIRST_VISIT, validateNextTouch, type FieldKey, type FieldMeta } from '../domain/visitFields'
 import { createRecogniser, type Recogniser } from '../domain/speech'
 import type { VisitFields } from '../domain/types'
+import { suggestBasket } from '../domain/basket'
+import BasketCard from '../components/BasketCard.vue'
 
 const SAMPLE = `Just left Chapter and Vine in Highbury. Spoke to Olu, he owns it and makes all the buying decisions. They're mostly literary fiction, medium sized, maybe 900 square feet. They buy almost everything from Gardners on about 40 percent, plus a bit direct from Faber and Penguin. They like Gardners' range and that it's all on the Gardlink till, and they like the returns. What they don't like: deliveries have been late twice this month, the website is clunky, and the rep never visits. They order online through Gardlink twice a week. They do use returns, probably 5 percent of stock. Main worry is that we only have 60k titles and he doesn't want two systems. I think they'd spend about 40 grand a year. Next step is I send him the delivery scorecard and a trial order for the Christmas literary fiction table.`
 
@@ -47,6 +49,7 @@ const missing = computed(() => missingRequiredFields(fields.value))
 const questions = computed(() => questionsFor(missing.value))
 const touch = computed(() => validateNextTouch(nextTouch.value, now))
 const canSave = computed(() => extracted.value && touch.value.ok && (!isFirstVisit.value || missing.value.length === 0))
+const basket = computed(() => suggestBasket({ specialism: fields.value.specialism, size: fields.value.shop_size, gardnersDiscountPct: fields.value.gardners_discount_pct, month: now.getMonth() + 1 }))
 const filledCount = computed(() => FIELD_META.filter((m) => !isBlankValue(fields.value[m.key])).length)
 
 function isBlankValue(v: VisitFields[FieldKey]): boolean {
@@ -154,13 +157,17 @@ function reset(): void {
       <p class="text-muted mt-1">Talk it through like you would to a colleague. We'll fill in the form and tell you what's missing.</p>
     </header>
 
-    <div v-if="saved" id="visit-saved" class="card p-6 border-moss bg-green-50">
+    <div v-if="saved" class="grid lg:grid-cols-2 gap-6 items-start">
+    <div id="visit-saved" class="card p-6 border-moss bg-green-50">
       <div class="font-serif text-2xl font-semibold">Visit saved</div>
       <p class="text-muted mt-1">{{ fields.shop_name }} · next touch {{ touch.ok ? new Date(touch.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '' }}. It's on your day plan.</p>
       <div class="mt-4 flex gap-2">
         <button class="btn-primary" @click="reset">Log another</button>
         <button class="btn-ghost" @click="router.push('/')">Back to my day</button>
       </div>
+      <p class="text-sm text-muted mt-4">Leave them with a trial order. This one is sized for a {{ fields.shop_size ?? 'small' }} {{ fields.specialism ?? 'general' }} shop.</p>
+    </div>
+    <BasketCard :basket="basket" :shop-name="fields.shop_name ?? 'This shop'" />
     </div>
 
     <div v-else class="grid lg:grid-cols-2 gap-6">
